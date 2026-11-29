@@ -610,19 +610,26 @@ class TestMessagesApi:
         assert result == text_content
 
     @pytest.mark.parametrize(
-        "text_content",
-        ["123456", "true", "null", '{"code": 123456}', '"quoted"'],
+        "text_content,content_type",
+        [
+            ("123456", "text/plain"),
+            ("true", "text/plain"),
+            ("null", "text/plain"),
+            ('{"code": 123456}', "text/plain"),
+            ('"quoted"', "text/plain"),
+            ("123456", 'text/plain; name="body.json"'),
+        ],
     )
     @responses.activate
     def test_get_text_message_should_not_parse_json_looking_text(
-        self, client: MessagesApi, text_content: str
+        self, client: MessagesApi, text_content: str, content_type: str
     ) -> None:
         url = f"{BASE_MESSAGES_URL}/{MESSAGE_ID}/body.txt"
         responses.get(
             url,
             body=text_content,
             status=200,
-            content_type="text/plain",
+            content_type=content_type,
         )
 
         result = client.get_text_message(INBOX_ID, MESSAGE_ID)

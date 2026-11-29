@@ -56,7 +56,9 @@ class HttpClient:
             return None
 
         content_type = response.headers.get("Content-Type", "")
-        if content_type and "json" not in content_type.lower():
+        media_type = content_type.partition(";")[0].strip().lower()
+        is_json = media_type == "application/json" or media_type.endswith("+json")
+        if content_type and not is_json:
             return response.text
 
         try:
