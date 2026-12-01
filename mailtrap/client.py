@@ -1,6 +1,5 @@
 import importlib.metadata
 import warnings
-from typing import Union
 from typing import cast
 
 from pydantic import TypeAdapter
@@ -38,9 +37,9 @@ from mailtrap.models.mail import BatchSendResponse
 from mailtrap.models.mail import SendingMailResponse
 from mailtrap.models.mail.batch_mail import BatchSendEmailParams
 
-SEND_ENDPOINT_RESPONSE = dict[str, Union[bool, list[str]]]
+SEND_ENDPOINT_RESPONSE = dict[str, bool | list[str]]
 BATCH_SEND_ENDPOINT_RESPONSE = dict[
-    str, Union[bool, list[str], list[dict[str, Union[bool, list[str]]]]]
+    str, bool | list[str] | list[dict[str, bool | list[str]]]
 ]
 
 

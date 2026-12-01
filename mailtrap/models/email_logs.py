@@ -54,28 +54,7 @@ class EventDetailsReject:
     reject_reason: str | None = None
 
 
-@dataclass
-class MessageEvent:
-    """Event attached to a message (delivery, open, click, bounce, etc.)."""
-
-    event_type: str
-    created_at: str
-    details: None | (
-        EventDetailsDelivery
-        | EventDetailsOpen
-        | EventDetailsClick
-        | EventDetailsBounce
-        | EventDetailsSpam
-        | EventDetailsUnsubscribe
-        | EventDetailsReject
-        | dict[str, Any]
-    ) = None
-
-
-def _parse_event_details(
-    event_type: str,
-    data: dict[str, Any] | None,
-) -> None | (
+EventDetails = (
     EventDetailsDelivery
     | EventDetailsOpen
     | EventDetailsClick
@@ -84,7 +63,22 @@ def _parse_event_details(
     | EventDetailsUnsubscribe
     | EventDetailsReject
     | dict[str, Any]
-):
+)
+
+
+@dataclass
+class MessageEvent:
+    """Event attached to a message (delivery, open, click, bounce, etc.)."""
+
+    event_type: str
+    created_at: str
+    details: EventDetails | None = None
+
+
+def _parse_event_details(
+    event_type: str,
+    data: dict[str, Any] | None,
+) -> EventDetails | None:
     """Build the correct EventDetails* from event_type and raw details dict."""
     if data is None:
         return None

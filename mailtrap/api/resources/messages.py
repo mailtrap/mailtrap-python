@@ -58,15 +58,15 @@ class MessagesApi:
 
         Args:
             sandbox_id (int): ID of the sandbox to retrieve messages from.
-            search (Optional[str]):
+            search (str | None):
                 Search query string. Matches `subject`, `to_email`, and `to_name`.
                 Example: `"welcome"`
-            last_id (Optional[int]):
+            last_id (int | None):
                 If specified, returns a page of records before the given `last_id`.
                 Overrides `page` if both are provided.
                 Must be `>= 1`.
                 Example: `123`
-            page (Optional[int]):
+            page (int | None):
                 Page number for paginated results.
                 Ignored if `last_id` is also provided.
                 Must be `>= 1`.

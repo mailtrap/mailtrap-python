@@ -1,5 +1,4 @@
 from typing import Any
-from typing import Optional
 from typing import TypeVar
 from typing import cast
 
@@ -19,7 +18,7 @@ class UnsetType:
     omitted field distinct from an explicit None value.
     """
 
-    _instance: Optional["UnsetType"] = None
+    _instance: "UnsetType | None" = None
 
     def __new__(cls) -> "UnsetType":
         if cls._instance is None:
