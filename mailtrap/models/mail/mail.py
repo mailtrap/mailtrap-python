@@ -23,7 +23,7 @@ class BaseMail(RequestParams):
 
 @dataclass
 class Mail(BaseMail):
-    subject: str = Field(...)  # type:ignore
+    subject: str = Field(...)  # type: ignore
     text: Optional[str] = None
     html: Optional[str] = None
     category: Optional[str] = None
@@ -31,7 +31,7 @@ class Mail(BaseMail):
 
 @dataclass
 class MailFromTemplate(BaseMail):
-    template_uuid: str = Field(...)  # type:ignore
+    template_uuid: str = Field(...)  # type: ignore
     template_variables: Optional[dict[str, Any]] = None
 
 

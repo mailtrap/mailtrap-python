@@ -21,7 +21,7 @@ class BaseBatchMail(RequestParams):
 
 @dataclass
 class BatchMail(BaseBatchMail):
-    subject: str = Field(...)  # type:ignore
+    subject: str = Field(...)  # type: ignore
     text: Optional[str] = None
     html: Optional[str] = None
     category: Optional[str] = None
@@ -29,13 +29,13 @@ class BatchMail(BaseBatchMail):
 
 @dataclass
 class BatchMailFromTemplate(BaseBatchMail):
-    template_uuid: str = Field(...)  # type:ignore
+    template_uuid: str = Field(...)  # type: ignore
     template_variables: Optional[dict[str, Any]] = None
 
 
 @dataclass
 class BatchEmailRequest(BaseBatchMail):
-    to: list[Address] = Field(...)  # type:ignore
+    to: list[Address] = Field(...)  # type: ignore
     sender: Optional[Address] = Field(
         None, serialization_alias="from"
     )  # type: ignore[assignment]
