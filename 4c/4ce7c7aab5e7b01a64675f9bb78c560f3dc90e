@@ -1,0 +1,25 @@
+mailtrap/models/mail/batch_mail.py
+  s_4256d4ce36a7ff::t_9e58b1720118cc 24,32,38
+mailtrap/models/mail/mail.py
+  s_4256d4ce36a7ff::t_9e58b1720118cc 26,34
+.github/workflows/main.yml
+  s_4256d4ce36a7ff::t_9e58b1720118cc 26-27,37-40,52-53
+tox.ini
+  s_4256d4ce36a7ff::t_9e58b1720118cc 4
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.5",
+  "base_commit_sha": "4c4ce7c7aab5e7b01a64675f9bb78c560f3dc90e",
+  "prompts": {},
+  "sessions": {
+    "s_4256d4ce36a7ff": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "8ee06b80-bc53-4975-a3fe-e1a1379e737a",
+        "model": "claude-opus-5-5"
+      },
+      "human_author": "Maciej Walusiak <maciej.walusiak@railsware.com>"
+    }
+  }
+}
