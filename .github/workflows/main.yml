@@ -23,6 +23,8 @@ jobs:
           - "3.11"
           - "3.12"
           - "3.13"
+          - "3.14"
+          - "3.15"
         include:
           - python: "3.10"
             tox-env: "py310"
@@ -32,6 +34,10 @@ jobs:
             tox-env: "py312"
           - python: "3.13"
             tox-env: "py313"
+          - python: "3.14"
+            tox-env: "py314"
+          - python: "3.15"
+            tox-env: "py315"
     steps:
       - uses: actions/checkout@v7
       - name: Setup python
@@ -43,6 +49,8 @@ jobs:
       - name: Run tests
         run: tox -e ${{ matrix.tox-env }}
       - name: Run linters
+        # flake8 and pyupgrade need Python 3.11+
+        if: matrix.python != '3.10'
         run: tox -e pre-commit
       - name: Run type checking
         run: tox -e mypy
