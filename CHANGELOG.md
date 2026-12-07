@@ -1,3 +1,18 @@
+## [3.2.0] - 2026-12-07
+
+<!-- Release notes generated using configuration in .github/release.yml at main -->
+
+## What's Changed
+### Changes
+* Add rejected_at to the thread message delivery by @piobeny in https://github.com/mailtrap/mailtrap-python/pull/96
+* Add Subscription Topics and topic fields on campaigns, contacts, imports, suppressions, email logs and webhooks by @Rabsztok in https://github.com/mailtrap/mailtrap-python/pull/97
+### Dependencies
+* Bump the actions group with 3 updates by @dependabot[bot] in https://github.com/mailtrap/mailtrap-python/pull/99
+* Bump the hooks group with 5 updates by @dependabot[bot] in https://github.com/mailtrap/mailtrap-python/pull/102
+
+
+**Full Changelog**: https://github.com/mailtrap/mailtrap-python/compare/v3.1.1...v3.2.0
+
 ## [3.1.1] - 2026-11-13
 
 ## What's Changed
