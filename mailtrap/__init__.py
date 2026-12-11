@@ -21,6 +21,7 @@ from .models.contacts import CreateContactExportParams
 from .models.contacts import CreateContactFieldParams
 from .models.contacts import CreateContactParams
 from .models.contacts import ImportContactParams
+from .models.contacts import ListContactsParams
 from .models.contacts import UpdateContactFieldParams
 from .models.contacts import UpdateContactParams
 from .models.domains import CreateDomainParams
