@@ -2,10 +2,13 @@ from datetime import datetime
 from typing import Any
 from typing import Optional
 from typing import Union
+from typing import cast
 
 from pydantic import Field
+from pydantic import TypeAdapter
 from pydantic.dataclasses import dataclass
 
+from mailtrap.models.common import Pagination
 from mailtrap.models.common import RequestParams
 
 
@@ -222,3 +225,140 @@ class ContactEvent:
     contact_email: str
     name: str
     params: Optional[dict[str, Any]] = None
+
+
+@dataclass
+class ContactSegmentCondition:
+    """
+    One condition of a contact segment. ``value`` is any JSON value the
+    operator takes, or ``None`` for an operator that takes none. See the
+    Contact Segments section of the API docs
+    (https://docs.mailtrap.io/developers) for the names, operators and values;
+    the API answers ``422`` when a condition is invalid.
+    """
+
+    name: str
+    operator: str
+    value: Any = None
+
+
+def _conditions_api_data(
+    conditions: list[list[ContactSegmentCondition]],
+) -> list[list[dict[str, Any]]]:
+    # Dumped without exclude_none, so a condition without a value still
+    # sends "value": null.
+    return cast(
+        list[list[dict[str, Any]]],
+        TypeAdapter(list[list[ContactSegmentCondition]]).dump_python(conditions),
+    )
+
+
+@dataclass
+class ContactSegment:
+    """
+    A contact segment. ``conditions`` is a list of groups, each a list of
+    conditions: a contact matches when it matches every condition of at least
+    one group. ``created_at`` and ``updated_at`` are ISO 8601 timestamps.
+    """
+
+    id: int
+    name: str
+    conditions: list[list[ContactSegmentCondition]]
+    created_at: str
+    updated_at: str
+
+
+@dataclass
+class ContactSegmentStats:
+    """
+    Contact counts of a segment. ``contacts_count`` includes unsubscribed
+    contacts; ``subscribed_contacts_count`` counts only the subscribed ones.
+    """
+
+    contacts_count: int
+    subscribed_contacts_count: int
+
+
+@dataclass
+class ContactSegmentWithStats(ContactSegment):
+    """A contact segment with its contact counts, as ``get_by_id`` returns it."""
+
+    stats: ContactSegmentStats
+
+
+@dataclass
+class ContactSegmentResponse:
+    """Envelope of a single-segment response."""
+
+    data: ContactSegment
+
+
+@dataclass
+class ContactSegmentWithStatsResponse:
+    """Envelope of the get-segment response."""
+
+    data: ContactSegmentWithStats
+
+
+@dataclass
+class ContactSegmentListResponse:
+    """Paginated response from listing contact segments."""
+
+    data: list[ContactSegment] = Field(default_factory=list)
+    pagination: Optional[Pagination] = None
+
+
+@dataclass
+class ContactSegmentListParams(RequestParams):
+    """
+    Query params for listing contact segments. ``token`` is the page number
+    and ``per_page`` is capped at 100 (default 50).
+    """
+
+    per_page: Optional[int] = None
+    token: Optional[int] = None
+
+
+@dataclass
+class CreateContactSegmentParams(RequestParams):
+    """
+    Attributes for creating a contact segment (sent as a flat JSON body).
+    Left out, ``conditions`` is not sent and the segment has none.
+    """
+
+    name: str
+    conditions: Optional[list[list[ContactSegmentCondition]]] = None
+
+    @property
+    def api_data(self) -> dict[str, Any]:
+        data = dict(super().api_data)
+        # Send the conditions as given: exclude_none would drop their
+        # "value": null.
+        if self.conditions is not None:
+            data["conditions"] = _conditions_api_data(self.conditions)
+        return data
+
+
+@dataclass
+class UpdateContactSegmentParams(RequestParams):
+    """
+    Attributes for updating a contact segment (sent as a flat JSON body).
+    Fields left out are not sent and stay as they are. ``conditions``
+    replaces all conditions, and ``[]`` removes them.
+    """
+
+    name: Optional[str] = None
+    conditions: Optional[list[list[ContactSegmentCondition]]] = None
+
+    def __post_init__(self) -> None:
+        if all(value is None for value in [self.name, self.conditions]):
+            raise ValueError("At least one field must be provided for update action")
+
+    @property
+    def api_data(self) -> dict[str, Any]:
+        data = dict(super().api_data)
+        # Send the conditions as given: exclude_none would drop their
+        # "value": null.
+        if self.conditions is not None:
+            data["conditions"] = _conditions_api_data(self.conditions)
+        return data
