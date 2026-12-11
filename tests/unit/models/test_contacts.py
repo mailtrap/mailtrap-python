@@ -3,13 +3,16 @@ import pytest
 from mailtrap.models.contacts import ContactEventParams
 from mailtrap.models.contacts import ContactExportFilter
 from mailtrap.models.contacts import ContactListParams
+from mailtrap.models.contacts import ContactSegmentCondition
 from mailtrap.models.contacts import ContactSubscriptionTopic
 from mailtrap.models.contacts import CreateContactExportParams
 from mailtrap.models.contacts import CreateContactFieldParams
 from mailtrap.models.contacts import CreateContactParams
+from mailtrap.models.contacts import CreateContactSegmentParams
 from mailtrap.models.contacts import ImportContactParams
 from mailtrap.models.contacts import UpdateContactFieldParams
 from mailtrap.models.contacts import UpdateContactParams
+from mailtrap.models.contacts import UpdateContactSegmentParams
 
 
 class TestCreateContactFieldParams:
@@ -249,3 +252,77 @@ class TestContactEventParams:
         params = ContactEventParams(name="UserLogin")
         api_data = params.api_data
         assert api_data == {"name": "UserLogin"}
+
+
+class TestCreateContactSegmentParams:
+    def test_create_contact_segment_params_should_keep_null_condition_values(
+        self,
+    ) -> None:
+        params = CreateContactSegmentParams(
+            name="Engaged Acme customers",
+            conditions=[
+                [
+                    ContactSegmentCondition(
+                        name="contact_events",
+                        operator="nested_contain",
+                        value=[
+                            ContactSegmentCondition(
+                                name="campaign_id", operator="optional_equal"
+                            )
+                        ],
+                    ),
+                    ContactSegmentCondition(name="list_ids", operator="empty"),
+                ]
+            ],
+        )
+
+        assert params.api_data == {
+            "name": "Engaged Acme customers",
+            "conditions": [
+                [
+                    {
+                        "name": "contact_events",
+                        "operator": "nested_contain",
+                        "value": [
+                            {
+                                "name": "campaign_id",
+                                "operator": "optional_equal",
+                                "value": None,
+                            }
+                        ],
+                    },
+                    {"name": "list_ids", "operator": "empty", "value": None},
+                ]
+            ],
+        }
+
+    def test_create_contact_segment_params_should_leave_out_missing_conditions(
+        self,
+    ) -> None:
+        params = CreateContactSegmentParams(name="Engaged Acme customers")
+
+        assert params.api_data == {"name": "Engaged Acme customers"}
+
+
+class TestUpdateContactSegmentParams:
+    def test_update_contact_segment_params_with_none_values_should_raise_error(
+        self,
+    ) -> None:
+        with pytest.raises(
+            ValueError, match="At least one field must be provided for update action"
+        ):
+            _ = UpdateContactSegmentParams()
+
+    def test_update_contact_segment_params_should_leave_out_missing_conditions(
+        self,
+    ) -> None:
+        params = UpdateContactSegmentParams(name="Acme customers")
+
+        assert params.api_data == {"name": "Acme customers"}
+
+    def test_update_contact_segment_params_should_keep_empty_conditions(
+        self,
+    ) -> None:
+        params = UpdateContactSegmentParams(conditions=[])
+
+        assert params.api_data == {"conditions": []}
