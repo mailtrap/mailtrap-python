@@ -1,0 +1,34 @@
+README.md
+  h_68ae9308e52348 234,236
+examples/contacts/contacts.py
+  h_68ae9308e52348 9,13,19-34,112-123
+mailtrap/__init__.py
+  h_68ae9308e52348 19-20,21,26,30
+mailtrap/api/resources/contacts.py
+  h_68ae9308e52348 8-9,19-31
+mailtrap/models/contacts.py
+  h_68ae9308e52348 5,7,8,11,132-174,228-364
+tests/unit/api/contacts/test_contacts.py
+  h_68ae9308e52348 3-4,15-16,25,76-232
+tests/unit/api/contacts/test_contact_segments.py
+  h_68ae9308e52348 1-627
+examples/contacts/contact_segments.py
+  h_68ae9308e52348 1-81
+tests/unit/models/test_contacts.py
+  h_68ae9308e52348 6,11,15,255-328
+mailtrap/api/resources/contact_segments.py
+  h_68ae9308e52348 1-71
+mailtrap/api/contacts.py
+  h_68ae9308e52348 6,32-35
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.7",
+  "base_commit_sha": "eb2488f1603bdd63e8295e1c394a4a3faca94770",
+  "prompts": {},
+  "humans": {
+    "h_68ae9308e52348": {
+      "author": "Alex Shchyhol <oleksandr.shchyhol@railsware.com>"
+    }
+  }
+}
