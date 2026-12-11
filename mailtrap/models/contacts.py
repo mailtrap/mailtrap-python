@@ -3,6 +3,7 @@ from typing import Any
 from typing import Optional
 from typing import Union
 
+from pydantic import Field
 from pydantic.dataclasses import dataclass
 
 from mailtrap.models.common import RequestParams
@@ -123,6 +124,49 @@ class Contact:
 @dataclass
 class ContactResponse:
     data: Contact
+
+
+@dataclass
+class ContactsPagination:
+    """
+    Cursor pagination metadata returned with the contacts list. Tokens are
+    opaque strings, not page numbers. ``next_token`` is ``None`` on the last
+    page; ``prev_token`` and ``prev_url`` are always ``None``.
+    """
+
+    token: Optional[str] = None
+    prev_token: Optional[str] = None
+    next_token: Optional[str] = None
+    first_url: Optional[str] = None
+    prev_url: Optional[str] = None
+    current_url: Optional[str] = None
+    next_url: Optional[str] = None
+
+
+@dataclass
+class ContactsListResponse:
+    """Paginated response from listing contacts."""
+
+    data: list[Contact] = Field(default_factory=list)
+    pagination: Optional[ContactsPagination] = None
+
+
+@dataclass
+class ContactsListParams(RequestParams):
+    """
+    Query params for listing contacts. Filters left out are not sent, and a
+    contact must match all filters given. ``status`` is ``"subscribed"`` or
+    ``"unsubscribed"``; ``email`` matches any part of the address, ignoring
+    case. ``token`` is the ``next_token`` of the previous page; ``per_page``
+    is capped at 50 (default 25).
+    """
+
+    list_id: Optional[int] = None
+    segment_id: Optional[int] = None
+    status: Optional[str] = None
+    email: Optional[str] = None
+    per_page: Optional[int] = None
+    token: Optional[str] = None
 
 
 @dataclass

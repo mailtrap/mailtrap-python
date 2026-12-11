@@ -6,12 +6,30 @@ from typing import Union
 import mailtrap as mt
 from mailtrap.models.common import DeletedObject
 from mailtrap.models.contacts import Contact
+from mailtrap.models.contacts import ContactsListResponse
 
 API_KEY = os.environ["MAILTRAP_API_KEY"]
 ACCOUNT_ID = os.environ["MAILTRAP_ACCOUNT_ID"]
+CONTACT_SEGMENT_ID = 12  # the ID of one of your contact segments
 
 client = mt.MailtrapClient(token=API_KEY, account_id=ACCOUNT_ID)
 contacts_api = client.contacts_api.contacts
+
+
+def list_contacts(
+    segment_id: Optional[int] = None,
+    status: Optional[str] = None,
+    token: Optional[str] = None,
+) -> ContactsListResponse:
+    # Filters left out are not sent; `list_id` and `email` (any part of the
+    # address) filter too. `status` is "subscribed" or "unsubscribed".
+    # `token` is the `next_token` of the previous page (cursor pagination);
+    # `per_page` caps at 50 (default 25).
+    return contacts_api.get_list(
+        mt.ContactsListParams(
+            segment_id=segment_id, status=status, per_page=25, token=token
+        )
+    )
 
 
 def create_contact(
@@ -91,3 +109,15 @@ if __name__ == "__main__":
 
     deleted_contact = delete_contact(updated_contact.id)
     print(deleted_contact)
+
+    # The subscribed contacts of a segment. Pass `next_token` as `token`, with
+    # the same filters, to get the next page; it is None on the last page.
+    page = list_contacts(segment_id=CONTACT_SEGMENT_ID, status="subscribed")
+    print([contact.email for contact in page.data])
+    if page.pagination is not None and page.pagination.next_token is not None:
+        next_page = list_contacts(
+            segment_id=CONTACT_SEGMENT_ID,
+            status="subscribed",
+            token=page.pagination.next_token,
+        )
+        print([contact.email for contact in next_page.data])
