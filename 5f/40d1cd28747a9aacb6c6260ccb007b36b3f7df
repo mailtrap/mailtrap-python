@@ -1,0 +1,14 @@
+examples/contacts/contacts.py
+  h_68ae9308e52348 13
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.7",
+  "base_commit_sha": "5f40d1cd28747a9aacb6c6260ccb007b36b3f7df",
+  "prompts": {},
+  "humans": {
+    "h_68ae9308e52348": {
+      "author": "Alex Shchyhol <oleksandr.shchyhol@railsware.com>"
+    }
+  }
+}
