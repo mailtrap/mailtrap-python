@@ -3,6 +3,7 @@ from mailtrap.api.resources.contact_exports import ContactExportsApi
 from mailtrap.api.resources.contact_fields import ContactFieldsApi
 from mailtrap.api.resources.contact_imports import ContactImportsApi
 from mailtrap.api.resources.contact_lists import ContactListsApi
+from mailtrap.api.resources.contact_segments import ContactSegmentsApi
 from mailtrap.api.resources.contacts import ContactsApi
 from mailtrap.http import HttpClient
 
@@ -27,6 +28,10 @@ class ContactsBaseApi:
     @property
     def contact_lists(self) -> ContactListsApi:
         return ContactListsApi(account_id=self._account_id, client=self._client)
+
+    @property
+    def contact_segments(self) -> ContactSegmentsApi:
+        return ContactSegmentsApi(account_id=self._account_id, client=self._client)
 
     @property
     def contact_imports(self) -> ContactImportsApi:
