@@ -16,6 +16,7 @@ from .models.company_info import UpdateCompanyInfoParams
 from .models.contacts import ContactEventParams
 from .models.contacts import ContactExportFilter
 from .models.contacts import ContactListParams
+from .models.contacts import ContactsListParams
 from .models.contacts import ContactSubscriptionTopic
 from .models.contacts import CreateContactExportParams
 from .models.contacts import CreateContactFieldParams

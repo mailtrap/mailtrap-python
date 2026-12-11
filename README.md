@@ -231,7 +231,7 @@ The same situation applies to both `client.batch_send()` and `client.sending_api
 - Projects management – [`sandbox/projects.py`](examples/sandbox/projects.py)
 
 ### Contacts API:
-- Contacts management – [`contacts/contacts.py`](examples/contacts/contacts.py)
+- Contacts management (list with filters & pagination, create, get, update, delete) – [`contacts/contacts.py`](examples/contacts/contacts.py)
 - Contact Lists management – [`contacts/contact_lists.py`](examples/contacts/contact_lists.py)
 - Contact Fields management – [`contacts/contact_fields.py`](examples/contacts/contact_fields.py)
 - Contact Events – [`contacts/contact_events.py`](examples/contacts/contact_events.py)
