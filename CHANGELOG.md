@@ -1,3 +1,18 @@
+## [3.2.1] - 2026-12-16
+
+<!-- Release notes generated using configuration in .github/release.yml at main -->
+
+## What's Changed
+### Changes
+* fix: return sandbox message bodies as text when the response is not JSON by @pcbeingused33 in https://github.com/mailtrap/mailtrap-python/pull/101
+### Dependencies
+* Bump https://github.com/python/black from 26.10.1 to 26.12.0 in the hooks group by @dependabot[bot] in https://github.com/mailtrap/mailtrap-python/pull/105
+
+## New Contributors
+* @pcbeingused33 made their first contribution in https://github.com/mailtrap/mailtrap-python/pull/101
+
+**Full Changelog**: https://github.com/mailtrap/mailtrap-python/compare/v3.2.0...v3.2.1
+
 ## [3.2.0] - 2026-12-07
 
 <!-- Release notes generated using configuration in .github/release.yml at main -->
