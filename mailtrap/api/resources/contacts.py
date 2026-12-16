@@ -5,6 +5,8 @@ from mailtrap.http import HttpClient
 from mailtrap.models.common import DeletedObject
 from mailtrap.models.contacts import Contact
 from mailtrap.models.contacts import ContactResponse
+from mailtrap.models.contacts import ContactsListParams
+from mailtrap.models.contacts import ContactsListResponse
 from mailtrap.models.contacts import CreateContactParams
 from mailtrap.models.contacts import UpdateContactParams
 
@@ -13,6 +15,19 @@ class ContactsApi:
     def __init__(self, client: HttpClient, account_id: str) -> None:
         self._account_id = account_id
         self._client = client
+
+    def get_list(
+        self, params: Optional[ContactsListParams] = None
+    ) -> ContactsListResponse:
+        """
+        List the account's contacts, one page at a time. ``params`` filters
+        the list; pass ``pagination.next_token`` as ``token``, with the same
+        filters, to get the next page. Omit ``params`` for the first page of
+        all contacts.
+        """
+        query_params = params.api_query_params if params else None
+        response = self._client.get(self._api_path(), params=query_params or None)
+        return ContactsListResponse(**response)
 
     def get_by_id(self, contact_id_or_email: str) -> Contact:
         """Get contact using id or email (URL encoded)."""

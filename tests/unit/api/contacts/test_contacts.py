@@ -1,5 +1,7 @@
 import json
 from typing import Any
+from urllib.parse import parse_qs
+from urllib.parse import urlparse
 
 import pytest
 import responses
@@ -10,6 +12,8 @@ from mailtrap.exceptions import APIError
 from mailtrap.http import HttpClient
 from mailtrap.models.common import DeletedObject
 from mailtrap.models.contacts import Contact
+from mailtrap.models.contacts import ContactsListParams
+from mailtrap.models.contacts import ContactsListResponse
 from mailtrap.models.contacts import ContactSubscriptionTopic
 from mailtrap.models.contacts import CreateContactParams
 from mailtrap.models.contacts import UpdateContactParams
@@ -18,6 +22,7 @@ from tests import conftest
 ACCOUNT_ID = "321"
 CONTACT_ID = "018dd5e3-f6d2-7c00-8f9b-e5c3f2d8a132"
 BASE_CONTACTS_URL = f"https://{GENERAL_HOST}/api/accounts/{ACCOUNT_ID}/contacts"
+NEXT_TOKEN = "WzE3NDI5MDY5OTkxMjMsIjAxOGRkNWUzLWY2ZDItN2MwMC04ZjliLTAwMDAwMDAwMDAwMiJd"
 TOPIC_ID = 17
 DOMAIN_ID = 4321
 TOPICS_UNAVAILABLE_RESPONSE = {
@@ -67,6 +72,163 @@ def update_contact_params() -> UpdateContactParams:
 
 
 class TestContactstApi:
+
+    @pytest.mark.parametrize(
+        "status_code,response_json,expected_error_message",
+        [
+            (
+                conftest.UNAUTHORIZED_STATUS_CODE,
+                conftest.UNAUTHORIZED_RESPONSE,
+                conftest.UNAUTHORIZED_ERROR_MESSAGE,
+            ),
+            (
+                conftest.FORBIDDEN_STATUS_CODE,
+                conftest.FORBIDDEN_RESPONSE,
+                conftest.FORBIDDEN_ERROR_MESSAGE,
+            ),
+            (
+                conftest.RATE_LIMIT_ERROR_STATUS_CODE,
+                conftest.RATE_LIMIT_ERROR_RESPONSE,
+                conftest.RATE_LIMIT_ERROR_MESSAGE,
+            ),
+            (
+                conftest.INTERNAL_SERVER_ERROR_STATUS_CODE,
+                conftest.INTERNAL_SERVER_ERROR_RESPONSE,
+                conftest.INTERNAL_SERVER_ERROR_MESSAGE,
+            ),
+            (
+                conftest.VALIDATION_ERRORS_STATUS_CODE,
+                {"errors": {"segment_id": ["not found"]}},
+                "segment_id: not found",
+            ),
+            (
+                conftest.VALIDATION_ERRORS_STATUS_CODE,
+                {"errors": "Invalid token"},
+                "Invalid token",
+            ),
+        ],
+    )
+    @responses.activate
+    def test_get_contacts_should_raise_api_errors(
+        self,
+        contacts_api: ContactsApi,
+        status_code: int,
+        response_json: dict,
+        expected_error_message: str,
+    ) -> None:
+        responses.get(BASE_CONTACTS_URL, status=status_code, json=response_json)
+
+        with pytest.raises(APIError) as exc_info:
+            contacts_api.get_list()
+
+        assert exc_info.value.status == status_code
+        assert expected_error_message in str(exc_info.value)
+
+    @responses.activate
+    def test_get_contacts_should_return_contacts_and_pagination(
+        self, contacts_api: ContactsApi, sample_contact_dict: dict
+    ) -> None:
+        unsubscribed_contact = {
+            **sample_contact_dict["data"],
+            "id": "018dd5e3-f6d2-7c00-8f9b-000000000002",
+            "email": "jane.doe@example.com",
+            "status": "unsubscribed",
+            "fields": {},
+            "list_ids": [3],
+        }
+        responses.get(
+            BASE_CONTACTS_URL,
+            json={
+                "data": [sample_contact_dict["data"], unsubscribed_contact],
+                "pagination": {
+                    "token": None,
+                    "prev_token": None,
+                    "next_token": NEXT_TOKEN,
+                    "first_url": f"{BASE_CONTACTS_URL}?per_page=2",
+                    "prev_url": None,
+                    "current_url": f"{BASE_CONTACTS_URL}?per_page=2",
+                    "next_url": f"{BASE_CONTACTS_URL}?per_page=2&token={NEXT_TOKEN}",
+                },
+            },
+            status=200,
+        )
+
+        result = contacts_api.get_list()
+
+        assert isinstance(result, ContactsListResponse)
+        assert all(isinstance(contact, Contact) for contact in result.data)
+        assert result.data[0] == Contact(**sample_contact_dict["data"])
+        assert result.data[1].status == "unsubscribed"
+        assert result.data[1].list_ids == [3]
+        assert result.data[1].created_at == 1742820600230
+        assert result.pagination is not None
+        assert result.pagination.token is None
+        assert result.pagination.prev_token is None
+        assert result.pagination.next_token == NEXT_TOKEN
+
+    @responses.activate
+    def test_get_contacts_should_return_empty_list(
+        self, contacts_api: ContactsApi
+    ) -> None:
+        responses.get(
+            BASE_CONTACTS_URL,
+            json={"data": [], "pagination": {"token": None, "next_token": None}},
+            status=200,
+        )
+
+        result = contacts_api.get_list()
+
+        assert result.data == []
+        assert result.pagination is not None
+        assert result.pagination.next_token is None
+
+    @responses.activate
+    def test_get_contacts_should_send_all_given_filters(
+        self, contacts_api: ContactsApi
+    ) -> None:
+        responses.get(BASE_CONTACTS_URL, json={"data": [], "pagination": {}}, status=200)
+
+        contacts_api.get_list(
+            ContactsListParams(
+                list_id=3229,
+                segment_id=12,
+                status="subscribed",
+                email="john@",
+                per_page=50,
+                token=NEXT_TOKEN,
+            )
+        )
+
+        query = parse_qs(urlparse(responses.calls[0].request.url).query)
+        assert query == {
+            "list_id": ["3229"],
+            "segment_id": ["12"],
+            "status": ["subscribed"],
+            "email": ["john@"],
+            "per_page": ["50"],
+            "token": [NEXT_TOKEN],
+        }
+
+    @responses.activate
+    def test_get_contacts_should_send_only_given_filters(
+        self, contacts_api: ContactsApi
+    ) -> None:
+        responses.get(BASE_CONTACTS_URL, json={"data": [], "pagination": {}}, status=200)
+
+        contacts_api.get_list(ContactsListParams(segment_id=12, status="unsubscribed"))
+
+        query = parse_qs(urlparse(responses.calls[0].request.url).query)
+        assert query == {"segment_id": ["12"], "status": ["unsubscribed"]}
+
+    @responses.activate
+    def test_get_contacts_should_send_no_query_params_by_default(
+        self, contacts_api: ContactsApi
+    ) -> None:
+        responses.get(BASE_CONTACTS_URL, json={"data": [], "pagination": {}}, status=200)
+
+        contacts_api.get_list()
+
+        assert urlparse(responses.calls[0].request.url).query == ""
 
     @pytest.mark.parametrize(
         "status_code,response_json,expected_error_message",
