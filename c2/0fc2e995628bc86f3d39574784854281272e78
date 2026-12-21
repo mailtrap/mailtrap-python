@@ -1,0 +1,29 @@
+README.md
+  s_ce576d042d6177::t_83c0f4fe98b2db 234
+examples/contacts/contacts.py
+  s_ce576d042d6177::t_0ff9b2cfab10ca 9,18-34,112-121
+mailtrap/__init__.py
+  s_ce576d042d6177::t_eeac53021d0fc6 24
+mailtrap/api/resources/contacts.py
+  s_ce576d042d6177::t_dbaaf4f4ba0e86 8,10,19-32
+mailtrap/models/contacts.py
+  s_ce576d042d6177::t_f04b2664557ace 6,129-173
+tests/unit/api/contacts/test_contacts.py
+  s_ce576d042d6177::t_8b41d4f3caabbb 3-4,15,18,25,76-232
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.8",
+  "base_commit_sha": "c20fc2e995628bc86f3d39574784854281272e78",
+  "prompts": {},
+  "sessions": {
+    "s_ce576d042d6177": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "896e816f-5233-4236-9712-9f4397b420e1",
+        "model": "claude-opus-5-5"
+      },
+      "human_author": "Alex Shchyhol <oleksandr.shchyhol@railsware.com>"
+    }
+  }
+}
