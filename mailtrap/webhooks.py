@@ -54,6 +54,9 @@ def verify_signature(
         return False
     if len(signature) != SIGNATURE_HEX_LENGTH:
         return False
+    if not signature.isascii():
+        # hmac.compare_digest raises TypeError for non-ASCII str inputs.
+        return False
 
     if isinstance(payload, str):
         payload_bytes = payload.encode("utf-8")
