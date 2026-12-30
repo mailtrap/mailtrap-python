@@ -1,3 +1,14 @@
+## [3.3.0] - 2026-12-30
+
+<!-- Release notes generated using configuration in .github/release.yml at main -->
+
+## What's Changed
+### Changes
+* Add Contact Segments and the contacts list by @oshchyhol in https://github.com/mailtrap/mailtrap-python/pull/104
+
+
+**Full Changelog**: https://github.com/mailtrap/mailtrap-python/compare/v3.2.1...v3.3.0
+
 ## [3.2.1] - 2026-12-16
 
 <!-- Release notes generated using configuration in .github/release.yml at main -->
