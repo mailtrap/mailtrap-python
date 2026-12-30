@@ -77,6 +77,23 @@ class TestVerifySignature:
 
         assert verify_signature(FIXTURE_PAYLOAD, not_hex, FIXTURE_SIGNING_SECRET) is False
 
+    # --- 5b. Signature with non-ASCII characters ----------------------------
+    def test_returns_false_without_raising_for_non_ascii_signature(self) -> None:
+        assert (
+            verify_signature(
+                FIXTURE_PAYLOAD, "é" * SIGNATURE_HEX_LENGTH, FIXTURE_SIGNING_SECRET
+            )
+            is False
+        )
+        assert (
+            verify_signature(
+                FIXTURE_PAYLOAD,
+                FIXTURE_EXPECTED_SIGNATURE[: SIGNATURE_HEX_LENGTH - 1] + "é",
+                FIXTURE_SIGNING_SECRET,
+            )
+            is False
+        )
+
     # --- 6. Empty signature string ------------------------------------------
     def test_returns_false_for_empty_signature(self) -> None:
         assert verify_signature(FIXTURE_PAYLOAD, "", FIXTURE_SIGNING_SECRET) is False
